@@ -25,14 +25,15 @@
 <ul style="font-size: 16px;">
   <li>🔌 <strong>Full API Coverage</strong> - A method for every command XSOverlay accepts, from notifications to layouts, settings and media.</li>
   <li>📡 <strong>Typed Events</strong> - Every reply and subscription arrives as a strongly typed event, such as <code>DeviceInformationUpdated</code> or <code>SettingsUpdated</code>.</li>
-  <li>🏷️ <strong>Build-Matched Versions</strong> - The package version matches the XSOverlay build it targets. XSSocket <code>1.0.718</code> targets XSOverlay <code>1.0.718</code>.</li>
-  <li>📦 <strong>No Dependencies</strong> - Built on .NET's own <code>System.Net.WebSockets</code> and <code>System.Text.Json</code>.</li>
+  <li>🏷️ <strong>Build-Matched Versions</strong> - Versions follow <code>BuildNumber.UpdateNumber</code>. XSSocket <code>718.0</code> targets XSOverlay build 718, and <code>718.1</code> would be the next XSSocket update for that build.</li>
+  <li>📦 <strong>No Dependencies</strong> - On .NET 10 and later it uses only .NET's own <code>System.Net.WebSockets</code> and <code>System.Text.Json</code>.</li>
+  <li>🎮 <strong>Unity Support</strong> - Works in Unity 2021.2 and later through a .NET Standard 2.1 build.</li>
 </ul>
 
 ## Pre-Requisites
 
 - [XSOverlay](https://store.steampowered.com/app/1173510/XSOverlay/) running on the same machine.
-- .NET 10 or .NET 11.
+- .NET 10 or .NET 11, or Unity 2021.2 or later.
 
 ## Installation
 
@@ -41,6 +42,8 @@ Available on [NuGet](https://www.nuget.org/packages/XSSocket).
 ```
 dotnet add package XSSocket
 ```
+
+In Unity, install `XSSocket` with [NuGetForUnity](https://github.com/GlitchEnzo/NuGetForUnity), which also brings in `System.Text.Json`. Events are raised on a background thread, so hand anything that touches Unity objects back to the main thread.
 
 ## Usage
 

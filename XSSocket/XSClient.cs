@@ -26,9 +26,8 @@ public sealed partial class XSClient : IAsyncDisposable, IDisposable
     /// <param name="port">The WebSocket port configured in XSOverlay's <c>ExternalMessageAPIConfig.json</c>.</param>
     public XSClient(string clientName, int port = DefaultPort)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(clientName);
-        ArgumentOutOfRangeException.ThrowIfLessThan(port, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(port, 65535);
+        Guard.NotNullOrWhiteSpace(clientName, nameof(clientName));
+        Guard.InRange(port, 1, 65535, nameof(port));
         ClientName = clientName;
         Port = port;
         _handlers = CreateHandlers();

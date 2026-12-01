@@ -5,7 +5,7 @@ on:
     branches:
       - master
     tags:
-      - 'v*.*.*' # Release on version tag pushes, e.g. v1.0.718
+      - 'v*' # Release on version tag pushes, e.g. v718.0
   pull_request:
 
 jobs:
@@ -54,13 +54,16 @@ jobs:
       - name: Test
         run: dotnet test XSSocket.sln --configuration Release --no-build
 
+      - name: Test the Unity (netstandard2.1) build
+        run: dotnet test XSSocket.Tests/XSSocket.Tests.csproj --configuration Release -p:TestNetStandard=true
+
       - name: Verify release tag matches package version
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         run: |
           $version = dotnet msbuild XSSocket/XSSocket.csproj -getProperty:Version
           if ("${{ github.ref_name }}" -ne "v$version") {
-            throw "Tag ${{ github.ref_name }} does not match XSSocket.csproj Version $version. The version must match the targeted XSOverlay build."
+            throw "Tag ${{ github.ref_name }} does not match XSSocket.csproj Version $version (BuildNumber.UpdateNumber)."
           }
 
       - name: Pack
@@ -95,7 +98,7 @@ jobs:
           tag: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
           body: |
-            XSSocket ${{ github.ref_name }}, targeting XSOverlay build ${{ github.ref_name }}.
+            XSSocket ${{ github.ref_name }}. The first number is the XSOverlay build it targets.
           draft: false
           prerelease: false
           artifacts: ./output/*.nupkg

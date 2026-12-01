@@ -127,8 +127,7 @@ public sealed partial class XSClient
 
     private Task SendLayoutAsync(string command, int slot, CancellationToken cancellationToken)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(slot);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(slot, LayoutSlots);
+        Guard.InRange(slot, 0, LayoutSlots - 1, nameof(slot));
         return SendAsync(command, raw: Format(slot), cancellationToken: cancellationToken);
     }
 
@@ -156,7 +155,7 @@ public sealed partial class XSClient
     public Task SetSystemSettingAsync(string internalName, string value, bool? fullUpdate = null,
         CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(internalName);
+        Guard.NotNullOrWhiteSpace(internalName, nameof(internalName));
         return SendAsync(XSCommands.SetXSOverlaySystemSetting, new SettingPayload(internalName, value, fullUpdate),
             cancellationToken: cancellationToken);
     }
@@ -255,7 +254,7 @@ public sealed partial class XSClient
     /// <summary>Types text into the focused desktop application. XSOverlay replies with <see cref="XSCommands.KeyboardTextSent"/>.</summary>
     public Task SendKeyboardTextAsync(string text, CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrEmpty(text);
+        Guard.NotNullOrEmpty(text, nameof(text));
         return SendAsync(XSCommands.SendKeyboardText, raw: text, cancellationToken: cancellationToken);
     }
 
@@ -289,7 +288,7 @@ public sealed partial class XSClient
         SendAsync(XSCommands.UnsubscribeToEvents, TagNames(tags));
 
     private static string[] TagNames(XSSubscriptionTag[] tags) =>
-        (tags.Length == 0 ? Enum.GetValues<XSSubscriptionTag>() : tags).Select(tag => tag.ToString()).ToArray();
+        (tags.Length == 0 ? (XSSubscriptionTag[])Enum.GetValues(typeof(XSSubscriptionTag)) : tags).Select(tag => tag.ToString()).ToArray();
 
     private static string Format(bool value) => value ? "true" : "false";
     private static string Format(float value) => value.ToString(CultureInfo.InvariantCulture);

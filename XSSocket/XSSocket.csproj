@@ -1,15 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+        <!-- netstandard2.1 is for Unity 2021.2 and later. -->
+        <TargetFrameworks>net11.0;net10.0;netstandard2.1</TargetFrameworks>
+        <LangVersion>latest</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
 
-    <!-- The package version tracks the XSOverlay build (XSOverlay.exe file version) this API surface was taken from. -->
+    <!-- Version is BuildNumber.UpdateNumber: the XSOverlay build this API was taken from, then XSSocket's update count for that build. -->
     <PropertyGroup>
-        <Version>1.0.718</Version>
+        <XSOverlayBuild>718</XSOverlayBuild>
+        <UpdateNumber>0</UpdateNumber>
+        <Version>$(XSOverlayBuild).$(UpdateNumber)</Version>
         <PackageId>XSSocket</PackageId>
         <Title>XSSocket</Title>
         <Authors>Duinrahaic</Authors>
@@ -22,6 +26,10 @@
         <RepositoryUrl>https://github.com/Duinrahaic/XSSocket</RepositoryUrl>
         <PackageTags>XSOverlay;VR;SteamVR;WebSocket</PackageTags>
     </PropertyGroup>
+
+    <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.1'">
+        <PackageReference Include="System.Text.Json" Version="10.0.15" />
+    </ItemGroup>
 
     <ItemGroup>
         <None Include="XSSocketIcon.png" Pack="true" PackagePath="" />

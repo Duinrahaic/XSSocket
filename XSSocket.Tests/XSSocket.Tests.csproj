@@ -15,8 +15,13 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- Pass -p:TestNetStandard=true to run the tests against the netstandard2.1 (Unity) build of XSSocket. -->
+  <ItemGroup Condition="'$(TestNetStandard)' != 'true'">
     <ProjectReference Include="..\XSSocket\XSSocket.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TestNetStandard)' == 'true'">
+    <ProjectReference Include="..\XSSocket\XSSocket.csproj" SetTargetFramework="TargetFramework=netstandard2.1" />
   </ItemGroup>
 
   <ItemGroup>
