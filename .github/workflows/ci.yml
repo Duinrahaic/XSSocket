@@ -51,6 +51,9 @@ jobs:
       - name: Build
         run: dotnet build XSSocket.sln --configuration Release --no-restore
 
+      - name: Test
+        run: dotnet test XSSocket.sln --configuration Release --no-build
+
       - name: Verify release tag matches package version
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
