@@ -1,4 +1,4 @@
-#pragma warning disable CS1591 // Property names are XSOverlay's setting keys.
+#pragma warning disable CS1591 // Member names mirror XSOverlay's payloads.
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -132,14 +132,3 @@ public sealed record XSSettings
     /// <summary>Settings this version of XSSocket does not model.</summary>
     [JsonExtensionData] public Dictionary<string, JsonElement>? Additional { get; init; }
 }
-
-public readonly record struct XSVector3(
-    [property: JsonPropertyName("x")] float X,
-    [property: JsonPropertyName("y")] float Y,
-    [property: JsonPropertyName("z")] float Z);
-
-public readonly record struct XSColor(
-    [property: JsonPropertyName("r")] float R,
-    [property: JsonPropertyName("g")] float G,
-    [property: JsonPropertyName("b")] float B,
-    [property: JsonPropertyName("a")] float A);
