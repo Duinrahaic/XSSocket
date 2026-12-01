@@ -83,6 +83,7 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
+      id-token: write # NuGet trusted publishing exchanges the GitHub OIDC token for a short-lived API key
 
     steps:
       - name: Download package artifact
@@ -90,6 +91,16 @@ jobs:
         with:
           name: xssocket-nupkg
           path: ./output
+
+      - name: NuGet login
+        uses: NuGet/login@v1
+        id: nuget
+        with:
+          user: Duinrahaic # nuget.org profile name, not an email address
+
+      - name: Publish to NuGet
+        shell: pwsh
+        run: dotnet nuget push ./output/*.nupkg --api-key ${{ steps.nuget.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: Create GitHub Release
         uses: ncipollo/release-action@v1.14.0
@@ -102,10 +113,3 @@ jobs:
           draft: false
           prerelease: false
           artifacts: ./output/*.nupkg
-
-      - name: Publish to NuGet
-        env:
-          NUGET_PACKAGE_TOKEN: ${{ secrets.NUGET_PACKAGE_TOKEN }}
-        if: env.NUGET_PACKAGE_TOKEN != ''
-        shell: pwsh
-        run: dotnet nuget push ./output/*.nupkg --api-key $env:NUGET_PACKAGE_TOKEN --source https://api.nuget.org/v3/index.json --skip-duplicate
