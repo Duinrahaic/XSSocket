@@ -1,0 +1,43 @@
+#!/bin/sh
+set -eu
+
+ROOT_DIR=$(git rev-parse --show-toplevel)
+cd "$ROOT_DIR"
+
+# The allowed identity lives in local Git config so it is never committed.
+ALLOWED_NAME=$(git config --get hooks.allowedName || true)
+ALLOWED_EMAIL=$(git config --get hooks.allowedEmail || true)
+if [ -z "$ALLOWED_NAME" ] || [ -z "$ALLOWED_EMAIL" ]; then
+    echo "Commit blocked: set hooks.allowedName and hooks.allowedEmail in local Git config. See GIT_HOOKS.md."
+    exit 1
+fi
+
+for ident in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+    value=$(git var "$ident")
+    name=$(printf '%s' "$value" | sed 's/ <.*//')
+    email=$(printf '%s' "$value" | sed 's/.*<\(.*\)>.*/\1/')
+    if [ "$name" != "$ALLOWED_NAME" ] || [ "$email" != "$ALLOWED_EMAIL" ]; then
+        echo "Commit blocked: $ident does not match the allowed identity in hooks.allowedName and hooks.allowedEmail."
+        exit 1
+    fi
+done
+
+if ! git diff --cached --check; then
+    echo "Commit blocked: staged whitespace errors were found."
+    exit 1
+fi
+
+STAGED_CODE_FILES=$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r path; do
+    case "$path" in
+        *.cs) printf '%s\n' "$path" ;;
+    esac
+done)
+
+if [ -n "$STAGED_CODE_FILES" ]; then
+    if ! command -v dotnet >/dev/null 2>&1; then
+        echo "Commit blocked: dotnet SDK is required for formatting verification."
+        exit 1
+    fi
+
+    dotnet format XSSocket.sln --no-restore --verify-no-changes --severity warn --include $STAGED_CODE_FILES
+fi

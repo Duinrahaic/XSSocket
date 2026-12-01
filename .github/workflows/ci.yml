@@ -1,0 +1,105 @@
+name: Build and Release XSSocket
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v*.*.*' # Release on version tag pushes, e.g. v1.0.718
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify commit authors
+        if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
+        env:
+          ALLOWED_AUTHOR_EMAIL: ${{ secrets.ALLOWED_AUTHOR_EMAIL }}
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        shell: pwsh
+        run: |
+          if (-not $env:ALLOWED_AUTHOR_EMAIL) { throw "The ALLOWED_AUTHOR_EMAIL repository secret is not set." }
+          # A new branch has no previous commit; check only what it adds to the default branch.
+          $base = if ($env:BASE -match '^0+$') { "origin/${{ github.event.repository.default_branch }}" } else { $env:BASE }
+          $range = "$base..$env:HEAD"
+          $rejected = git log --no-merges --format='%h %ae' $range | Where-Object { ($_ -split ' ', 2)[1] -ne $env:ALLOWED_AUTHOR_EMAIL }
+          if ($rejected) {
+            $rejected | ForEach-Object { Write-Host "Commit $(($_ -split ' ')[0]) is not by the allowed author." }
+            throw "Only the repository owner may author commits."
+          }
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x' # The library also targets .NET 10
+
+      - name: Restore
+        run: dotnet restore XSSocket.sln
+
+      - name: Verify formatting
+        run: dotnet format XSSocket.sln --no-restore --verify-no-changes --severity warn
+
+      - name: Build
+        run: dotnet build XSSocket.sln --configuration Release --no-restore
+
+      - name: Verify release tag matches package version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $version = dotnet msbuild XSSocket/XSSocket.csproj -getProperty:Version
+          if ("${{ github.ref_name }}" -ne "v$version") {
+            throw "Tag ${{ github.ref_name }} does not match XSSocket.csproj Version $version. The version must match the targeted XSOverlay build."
+          }
+
+      - name: Pack
+        if: startsWith(github.ref, 'refs/tags/')
+        run: dotnet pack XSSocket/XSSocket.csproj --configuration Release --no-build --output ./output
+
+      - name: Upload package artifact
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: xssocket-nupkg
+          path: ./output/*.nupkg
+
+  deploy:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download package artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: xssocket-nupkg
+          path: ./output
+
+      - name: Create GitHub Release
+        uses: ncipollo/release-action@v1.14.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
+          body: |
+            XSSocket ${{ github.ref_name }}, targeting XSOverlay build ${{ github.ref_name }}.
+          draft: false
+          prerelease: false
+          artifacts: ./output/*.nupkg
+
+      - name: Publish to NuGet
+        env:
+          NUGET_PACKAGE_TOKEN: ${{ secrets.NUGET_PACKAGE_TOKEN }}
+        if: env.NUGET_PACKAGE_TOKEN != ''
+        shell: pwsh
+        run: dotnet nuget push ./output/*.nupkg --api-key $env:NUGET_PACKAGE_TOKEN --source https://api.nuget.org/v3/index.json --skip-duplicate

@@ -1,73 +1,97 @@
+<div align="center">
 
-<p align="center">
-  <img src="XSSocket/XSSocket.png"
-        style="display: block; margin: 0 auto"/>
+   ![Logo](https://raw.githubusercontent.com/Duinrahaic/XSSocket/master/XSSocket/XSSocket.png)
 
-</p>
+</div>
 
-## Features
-XSSocket is an XSOverlay API connector for .Net. It allows you to connect to the XSOverlay API and send and receive data. 
-* Send and receive data to the XSOverlay API
-* Events for connection status and data received
-* Enhanced object classes for ease-of-use
-* Fully supports XSOverlay WebSocket API 
 
-## Usage
-```csharp    
-public static async Task Main(string[] args)
-{
-    XSSocket connector = new XSSocket("Demo"); // create a new connector with the source app name "Demo"
-    connector.ConnectAsync().ConfigureAwait(false);
-    while (connector.State == WebSocketState.Connecting)
-    {
-        Console.WriteLine("Connecting...");
-        await Task.Delay(1000); // wait 1 second
-    }
-    
-    if (connector.State == WebSocketState.Open)
-    {
-        Console.WriteLine("Connected!");
-    }
-    else
-    {
-        Console.WriteLine($"Connection failed with state: {connector.State}");
-    }
+<div align="center">
 
-    Console.WriteLine("Sending Notification...");
-    
-    
-    XSNotificationObject notificationObject =
-        new XSNotificationObject()
-        {
-            title = "Hello World",
-            content = "This is a test notificationObject",
-            sourceApp = "Demo"
-        };
-    await connector.SendNotification(notificationObject);
-    await Task.Delay(1000); // wait 1 second
-    
-    
-    Console.WriteLine("Disconnecting...");
+[Key Features](#key-features) •
+[Pre-Requisites](#pre-requisites) •
+[Installation](#installation) •
+[Usage](#usage) •
+[Contact & Support](#contact--support) •
+[Other Projects](#other-projects) •
+[License](#license)
 
-    connector.Disconnect();
-}
+</div>
+
+<br>
+<br>
+
+## Key Features
+
+<ul style="font-size: 16px;">
+  <li>🔌 <strong>Full API Coverage</strong> - A method for every command XSOverlay accepts, from notifications to layouts, settings and media.</li>
+  <li>📡 <strong>Typed Events</strong> - Every reply and subscription arrives as a strongly typed event, such as <code>DeviceInformationUpdated</code> or <code>SettingsUpdated</code>.</li>
+  <li>🏷️ <strong>Build-Matched Versions</strong> - The package version matches the XSOverlay build it targets. XSSocket <code>1.0.718</code> targets XSOverlay <code>1.0.718</code>.</li>
+  <li>📦 <strong>No Dependencies</strong> - Built on .NET's own <code>System.Net.WebSockets</code> and <code>System.Text.Json</code>.</li>
+</ul>
+
+## Pre-Requisites
+
+- [XSOverlay](https://store.steampowered.com/app/1173510/XSOverlay/) running on the same machine.
+- .NET 10 or .NET 11.
+
+## Installation
+
+Available on [NuGet](https://www.nuget.org/packages/XSSocket).
 
 ```
+dotnet add package XSSocket
+```
 
-## Nuget
-Nuget is available [here](https://www.nuget.org/packages/XSSocket)
+## Usage
 
-## Installation 
+```csharp
+using XSSocket;
+using XSSocket.Models;
 
+await using var xso = new XSClient("MyApp");
 
-1. Open a command line and switch to the directory that contains your project file.
-2. Use the following command to install a NuGet package:
-`dotnet add package XSSocket`
+xso.DateTimeUpdated += time => Console.WriteLine($"{time.Date} {time.Time}");
+xso.DeviceInformationUpdated += devices =>
+{
+    foreach (var device in devices)
+        Console.WriteLine($"{device.FriendlyName}: {device.Battery}%");
+};
 
+await xso.ConnectAsync();
 
-## Demo
-The demo project is a simple console application that connects to the XSOverlay API and demonstrates how to utilize various features of the connectors and the API.
+await xso.SendNotificationAsync(new XSNotification
+{
+    Title = "Hello",
+    Content = "From MyApp",
+    Timeout = 5,
+    AudioPath = "default",
+});
 
+await xso.SubscribeAsync(XSSubscriptionTag.DateAndTime, XSSubscriptionTag.DeviceInformation);
+```
 
-## Discord
-For questions on XSOverlay or the API, you may join the [Discord](https://discord.gg/WZm9H2BJU6) server for discussion or read the [documentation](https://xsoverlay.vercel.app/).
+`Request…Async` methods reply through the matching `…Updated` event. `SubscribeAsync` sends each group's current state right away, then again on every change. `SendAsync(command, data, raw, target)` sends any command directly, and `MessageReceived` reports every message XSOverlay sends.
+
+The `Demo` project connects, sends a notification and prints live events.
+
+For questions about XSOverlay itself, see the [XSOverlay API documentation](https://xsoverlay.vercel.app/Developer/websocket-api/overview) or the [XSOverlay Discord](https://discord.gg/WZm9H2BJU6).
+
+## Contact & Support
+
+For additional support, please consider joining my Discord server [here](https://discord.gg/aZQfy6H9fA).
+
+[![Website](https://img.shields.io/badge/Website-5A67D8?style=flat-square&logo=googlechrome&logoColor=white)](https://me.duinrahaic.app)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-F16061?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/Duinrahaic)
+[![X](https://img.shields.io/badge/X-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/Duinrahaic)
+[![Bluesky](https://img.shields.io/badge/Bluesky-00A0DC?style=flat-square&logo=bluesky&logoColor=white)](https://bsky.app/profile/duinrahaic.app)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Duinrahaic)
+
+## Other Projects
+
+- [FitOSC](https://github.com/Duinrahaic/FitOSC) - An Avatar Treadmill Controller for VRChat.
+- [VRCDollyManager](https://github.com/Duinrahaic/VRCDollyManager) - A Dolly Manager for VRChat.
+- [VRCPictureToClipboard](https://github.com/Duinrahaic/VRCPictureToClipboard) - A tool to copy the latest picture from VRChat to your clipboard.
+
+## License
+
+XSSocket is licensed under the MIT License. Modify and distribute as needed.
