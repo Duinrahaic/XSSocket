@@ -5,7 +5,7 @@ on:
     branches:
       - master
     tags:
-      - 'v*' # Release on version tag pushes, e.g. v718.0
+      - 'v*' # Release on version tag pushes, e.g. v1.0.720.0
   pull_request:
 
 jobs:
@@ -43,7 +43,7 @@ jobs:
         run: |
           $version = dotnet msbuild XSSocket/XSSocket.csproj -getProperty:Version
           if ("${{ github.ref_name }}" -ne "v$version") {
-            throw "Tag ${{ github.ref_name }} does not match XSSocket.csproj Version $version (BuildNumber.UpdateNumber)."
+            throw "Tag ${{ github.ref_name }} does not match XSSocket.csproj Version $version (1.0.BuildNumber.UpdateNumber)."
           }
 
       - name: Pack
@@ -96,7 +96,7 @@ jobs:
           tag: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
           body: |
-            XSSocket ${{ github.ref_name }}. The first number is the XSOverlay build it targets.
+            XSSocket ${{ github.ref_name }}. The third number is the XSOverlay build it targets.
           draft: false
           prerelease: false
           artifacts: ./output/*.nupkg
