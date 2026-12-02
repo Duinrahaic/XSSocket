@@ -11,7 +11,7 @@
 
     <!-- Version is BuildNumber.UpdateNumber: the XSOverlay build this API was taken from, then XSSocket's update count for that build. -->
     <PropertyGroup>
-        <XSOverlayBuild>718</XSOverlayBuild>
+        <XSOverlayBuild>719</XSOverlayBuild>
         <UpdateNumber>0</UpdateNumber>
         <Version>$(XSOverlayBuild).$(UpdateNumber)</Version>
         <PackageId>XSSocket</PackageId>

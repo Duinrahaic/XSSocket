@@ -5,7 +5,7 @@ using XSSocket.Models;
 namespace XSSocket.Tests;
 
 /// <summary>
-/// Checks the exact JSON each command puts on the wire, as XSOverlay 1.0.718 reads it.
+/// Checks the exact JSON each command puts on the wire, as XSOverlay 1.0.719 reads it.
 /// </summary>
 public sealed class CommandTests : XSClientTest
 {
@@ -49,7 +49,8 @@ public sealed class CommandTests : XSClientTest
     public async Task Commands_without_a_payload_send_their_command_name(string method, string command)
     {
         var send = typeof(XSClient).GetMethod(method)!;
-        await (Task)send.Invoke(Client, [CancellationToken.None])!;
+        var arguments = send.GetParameters().Select(p => p.ParameterType == typeof(CancellationToken) ? CancellationToken.None : p.DefaultValue).ToArray();
+        await (Task)send.Invoke(Client, arguments)!;
 
         var message = await Server.ReceiveAsync();
         Assert.Equal(command, message.GetProperty("command").GetString());

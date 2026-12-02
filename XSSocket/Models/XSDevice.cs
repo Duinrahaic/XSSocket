@@ -19,6 +19,12 @@ public sealed record XSDevice
     /// <summary>0 to 100.</summary>
     [JsonPropertyName("battery")] public float Battery { get; init; }
 
+    /// <summary>False for devices that report no battery, such as a wired headset.</summary>
+    [JsonPropertyName("hasBattery")] public bool HasBattery { get; init; }
+
+    /// <summary>The SteamVR device icon as a PNG path, such as <c>/device-icons/0123456789abcdef.png</c>, served at <c>http://localhost:{port + 1}</c>.</summary>
+    [JsonPropertyName("iconUrl")] public string? IconUrl { get; init; }
+
     [JsonPropertyName("charging")] public bool Charging { get; init; }
     [JsonPropertyName("timeEstimate")] public string TimeEstimate { get; init; } = "";
 

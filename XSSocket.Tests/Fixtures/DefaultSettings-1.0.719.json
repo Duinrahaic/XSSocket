@@ -1,5 +1,5 @@
 {
-    "VersionNumber": 718,
+    "VersionNumber": 719,
     "KeyboardSoundpackName": "",
     "KeyboardSoundpackIndex": 0,
     "UISoundpackName": "Default",
@@ -83,6 +83,8 @@
         "DeleteAll": true
     },
     "UseDarkTheme": true,
+    "UITheme": "Default",
+    "AllowThemeScripts": true,
     "AdaptiveColor": 0.10000000149011612,
     "AccentColor": {
         "r": 0.0,
