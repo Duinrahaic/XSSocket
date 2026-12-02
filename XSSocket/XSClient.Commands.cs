@@ -175,6 +175,22 @@ public sealed partial class XSClient
         CancellationToken cancellationToken = default) =>
         SetSystemSettingAsync(internalName, Format(value), fullUpdate, cancellationToken);
 
+    /// <summary>Changes the UI language. Replies with <see cref="LanguageMapUpdated"/> and <see cref="SettingsUpdated"/> to subscribers.</summary>
+    /// <param name="language">The language's position in <see cref="LanguageListUpdated"/>.</param>
+    /// <param name="languagePath">The language's path from <see cref="LanguageListUpdated"/>.</param>
+    /// <param name="cancellationToken">Cancels the send.</param>
+    public Task SetLanguageAsync(int language, string languagePath, CancellationToken cancellationToken = default)
+    {
+        Guard.NotNullOrWhiteSpace(languagePath, nameof(languagePath));
+        return SendAsync(XSCommands.SetXSOverlaySystemSetting, new SettingPayload(nameof(XSSettings.Language), Format(language), null),
+            languagePath, cancellationToken: cancellationToken);
+    }
+
+    /// <summary>Rescans the installed UI themes. Replies with <see cref="ThemeListUpdated"/> and <see cref="ThemeUpdated"/> to subscribers.</summary>
+    public Task ReloadThemesAsync(CancellationToken cancellationToken = default) =>
+        SendAsync(XSCommands.SetXSOverlaySystemSetting, new SettingPayload("ReloadTheme", "", null),
+            cancellationToken: cancellationToken);
+
     /// <summary>Replies with <see cref="SettingsUpdated"/>.</summary>
     public Task RequestSettingsAsync(CancellationToken cancellationToken = default) =>
         SendAsync(XSCommands.RequestGetSettings, cancellationToken: cancellationToken);
@@ -182,6 +198,10 @@ public sealed partial class XSClient
     /// <summary>Replies with <see cref="ThemeUpdated"/>.</summary>
     public Task RequestThemeAsync(CancellationToken cancellationToken = default) =>
         SendAsync(XSCommands.RequestThemeUpdate, cancellationToken: cancellationToken);
+
+    /// <summary>Replies with <see cref="ThemeListUpdated"/>.</summary>
+    public Task RequestThemeListAsync(CancellationToken cancellationToken = default) =>
+        SendAsync(XSCommands.RequestThemeList, cancellationToken: cancellationToken);
 
     /// <summary>Replies with <see cref="LanguageListUpdated"/>.</summary>
     public Task RequestLanguageListAsync(CancellationToken cancellationToken = default) =>
@@ -197,17 +217,21 @@ public sealed partial class XSClient
 
     // Media
 
-    /// <summary>Presses the Windows play/pause media key.</summary>
-    public Task MediaPlayPauseAsync(CancellationToken cancellationToken = default) =>
-        SendAsync(XSCommands.MediaPlayPause, cancellationToken: cancellationToken);
+    /// <summary>Plays or pauses media.</summary>
+    /// <param name="sourceId">Steam Frame only. An <see cref="XSMediaSource.Id"/>. Defaults to the active source.</param>
+    /// <param name="cancellationToken">Cancels the send.</param>
+    public Task MediaPlayPauseAsync(string? sourceId = null, CancellationToken cancellationToken = default) =>
+        SendAsync(XSCommands.MediaPlayPause, raw: sourceId, cancellationToken: cancellationToken);
 
-    /// <summary>Presses the Windows previous-track media key.</summary>
-    public Task MediaPreviousAsync(CancellationToken cancellationToken = default) =>
-        SendAsync(XSCommands.MediaPrevious, cancellationToken: cancellationToken);
+    /// <summary>Skips to the previous track.</summary>
+    /// <inheritdoc cref="MediaPlayPauseAsync" path="/param"/>
+    public Task MediaPreviousAsync(string? sourceId = null, CancellationToken cancellationToken = default) =>
+        SendAsync(XSCommands.MediaPrevious, raw: sourceId, cancellationToken: cancellationToken);
 
-    /// <summary>Presses the Windows next-track media key.</summary>
-    public Task MediaNextAsync(CancellationToken cancellationToken = default) =>
-        SendAsync(XSCommands.MediaNext, cancellationToken: cancellationToken);
+    /// <summary>Skips to the next track.</summary>
+    /// <inheritdoc cref="MediaPlayPauseAsync" path="/param"/>
+    public Task MediaNextAsync(string? sourceId = null, CancellationToken cancellationToken = default) =>
+        SendAsync(XSCommands.MediaNext, raw: sourceId, cancellationToken: cancellationToken);
 
     /// <summary>Sets what the wrist media player shows.</summary>
     public Task UpdateMediaPlayerAsync(XSMediaPlayer media, CancellationToken cancellationToken = default) =>

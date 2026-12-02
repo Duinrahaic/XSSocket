@@ -38,7 +38,9 @@ public sealed record XSSettings
     /// <summary>0 Right, 1 Left.</summary>
     public int DominantHand { get; init; }
 
+    /// <summary>Set together with <see cref="LanguageURL"/> by <see cref="XSClient.SetLanguageAsync"/>.</summary>
     public int Language { get; init; }
+
     public string LanguageURL { get; init; } = "";
 
     /// <summary>0 Touch Input, 1 Emulate Mouse.</summary>
@@ -102,9 +104,17 @@ public sealed record XSSettings
     public Dictionary<string, bool> WristToolbarButtons { get; init; } = [];
 
     public bool UseDarkTheme { get; init; }
+
+    /// <summary>An <see cref="XSThemeInfo.Id"/>. Unknown IDs fall back to <c>Default</c>.</summary>
+    public string UITheme { get; init; } = "";
+
+    public bool AllowThemeScripts { get; init; }
     public float AdaptiveColor { get; init; }
 
-    /// <summary>Set with the keys <c>AccentColorR</c>, <c>AccentColorG</c> and <c>AccentColorB</c>.</summary>
+    /// <summary>
+    /// Set with <c>#RRGGBB</c>, <c>#RGB</c> or <c>r,g,b</c> (0 to 1), or one channel at a time with the keys
+    /// <c>AccentColorR</c>, <c>AccentColorG</c> and <c>AccentColorB</c>.
+    /// </summary>
     public XSColor AccentColor { get; init; }
 
     public float NotificationScale { get; init; }

@@ -4,7 +4,7 @@ using XSSocket.Models;
 namespace XSSocket.Tests;
 
 /// <summary>
-/// Sends each reply the way XSOverlay 1.0.718 serializes it and checks the matching typed event.
+/// Sends each reply the way XSOverlay 1.0.719 serializes it and checks the matching typed event.
 /// </summary>
 public sealed class EventTests : XSClientTest
 {
@@ -141,22 +141,22 @@ public sealed class EventTests : XSClientTest
     {
         var received = await Raised<XSSettings>(h => Client.SettingsUpdated += h, () => Server.SendAsync("UpdateSettings", Fixtures.DefaultSettings));
 
-        Assert.Equal(718, received.VersionNumber);
+        Assert.Equal(719, received.VersionNumber);
         Assert.True(received.UseDarkTheme);
         Assert.Equal(2, received.WindowSwitchSizePreservation);
         Assert.Equal(new XSColor(0f, 0.85f, 0.65f, 1f), received.AccentColor);
         Assert.Equal(new XSVector3(0f, -0.125f, 0.55f), received.NotificationOffsets);
         Assert.False(received.WristToolbarButtons["WindowSwitcher"]);
-        Assert.Null(received.Additional); // Every key XSOverlay 1.0.718 sends is modeled.
+        Assert.Null(received.Additional); // Every key XSOverlay 1.0.719 sends is modeled.
     }
 
     [Fact]
     public async Task Settings_update_keeps_unknown_settings()
     {
         var received = await Raised<XSSettings>(h => Client.SettingsUpdated += h, () => Server.SendAsync(
-            "UpdateSettings", """{"VersionNumber":719,"BrandNewSetting":true}"""));
+            "UpdateSettings", """{"VersionNumber":720,"BrandNewSetting":true}"""));
 
-        Assert.Equal(719, received.VersionNumber);
+        Assert.Equal(720, received.VersionNumber);
         Assert.True(received.Additional!["BrandNewSetting"].GetBoolean());
     }
 

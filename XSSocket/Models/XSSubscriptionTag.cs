@@ -8,6 +8,7 @@ public enum XSSubscriptionTag
     DateAndTime,
     DeviceInformation,
     Theme,
+    Themes,
     LayoutMode,
     MediaPlayer,
     KeyboardLayout,

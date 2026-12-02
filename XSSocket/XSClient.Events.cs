@@ -14,6 +14,9 @@ public sealed partial class XSClient
     /// <summary><c>UpdateTheme</c>.</summary>
     public event Action<XSTheme>? ThemeUpdated;
 
+    /// <summary><c>UpdateThemeList</c>. Installed UI themes, <c>Default</c> first.</summary>
+    public event Action<IReadOnlyList<XSThemeInfo>>? ThemeListUpdated;
+
     /// <summary><c>UpdateLayoutModeState</c>. True while Layout Mode is open.</summary>
     public event Action<bool>? LayoutModeUpdated;
 
@@ -67,6 +70,7 @@ public sealed partial class XSClient
         [XSCommands.UpdateDateTime] = m => DateTimeUpdated?.Invoke(Data<XSDateTime>(m)),
         [XSCommands.UpdateDeviceInformation] = m => DeviceInformationUpdated?.Invoke(Data<XSDevice[]>(m)),
         [XSCommands.UpdateTheme] = m => ThemeUpdated?.Invoke(Data<XSTheme>(m)),
+        [XSCommands.UpdateThemeList] = m => ThemeListUpdated?.Invoke(Data<XSThemeInfo[]>(m)),
         [XSCommands.UpdateLayoutModeState] = m => LayoutModeUpdated?.Invoke(bool.Parse(m.RawData ?? "")),
         [XSCommands.UpdateMediaPlayer] = m => MediaPlayerUpdated?.Invoke(Data<XSMediaPlayer>(m)),
         [XSCommands.UpdateLanguageList] = m => LanguageListUpdated?.Invoke(Data<Dictionary<string, string>>(m)),

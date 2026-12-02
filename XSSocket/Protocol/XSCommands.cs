@@ -41,6 +41,7 @@ public static class XSCommands
     public const string SetXSOverlaySystemSetting = "SetXSOverlaySystemSetting";
     public const string RequestGetSettings = "RequestGetSettings";
     public const string RequestThemeUpdate = "RequestThemeUpdate";
+    public const string RequestThemeList = "RequestThemeList";
     public const string RequestUpdatedLanguageList = "RequestUpdatedLanguageList";
     public const string RequestUpdatedLanguageMap = "RequestUpdatedLanguageMap";
     public const string OpenSteamVRBindings = "OpenSteamVRBindings";
@@ -76,6 +77,7 @@ public static class XSCommands
     public const string UpdateDateTime = "UpdateDateTime";
     public const string UpdateDeviceInformation = "UpdateDeviceInformation";
     public const string UpdateTheme = "UpdateTheme";
+    public const string UpdateThemeList = "UpdateThemeList";
     public const string UpdateLayoutModeState = "UpdateLayoutModeState";
     public const string UpdateMediaPlayer = "UpdateMediaPlayer";
     public const string UpdateKeyboardLayout = "UpdateKeyboardLayout";
