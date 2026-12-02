@@ -9,11 +9,11 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
 
-    <!-- Version is BuildNumber.UpdateNumber: the XSOverlay build this API was taken from, then XSSocket's update count for that build. -->
+    <!-- Version is 1.0.BuildNumber.UpdateNumber, matching XSOverlay's 1.0.BuildNumber.0: the XSOverlay build this API was taken from, then XSSocket's update count for that build. -->
     <PropertyGroup>
         <XSOverlayBuild>720</XSOverlayBuild>
         <UpdateNumber>0</UpdateNumber>
-        <Version>$(XSOverlayBuild).$(UpdateNumber)</Version>
+        <Version>1.0.$(XSOverlayBuild).$(UpdateNumber)</Version>
         <PackageId>XSSocket</PackageId>
         <Title>XSSocket</Title>
         <Authors>Duinrahaic</Authors>
