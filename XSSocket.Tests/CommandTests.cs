@@ -5,7 +5,7 @@ using XSSocket.Models;
 namespace XSSocket.Tests;
 
 /// <summary>
-/// Checks the exact JSON each command puts on the wire, as XSOverlay 1.0.719 reads it.
+/// Checks the exact JSON each command puts on the wire, as XSOverlay 1.0.720 reads it.
 /// </summary>
 public sealed class CommandTests : XSClientTest
 {
