@@ -5,6 +5,12 @@ namespace XSSocket;
 /// </summary>
 internal static class Guard
 {
+    public static void NotNull(object? value, string name)
+    {
+        if (value is null)
+            throw new ArgumentNullException(name);
+    }
+
     public static void NotNullOrWhiteSpace(string? value, string name)
     {
         if (value is null)
@@ -25,5 +31,17 @@ internal static class Guard
     {
         if (value < min || value > max)
             throw new ArgumentOutOfRangeException(name, value, $"The value must be between {min} and {max}.");
+    }
+
+    public static void InRange(float value, float min, float max, string name)
+    {
+        if (float.IsNaN(value) || float.IsInfinity(value) || value < min || value > max)
+            throw new ArgumentOutOfRangeException(name, value, $"The value must be between {min} and {max}.");
+    }
+
+    public static void Defined<T>(T value, string name) where T : struct, Enum
+    {
+        if (!Enum.IsDefined(typeof(T), value))
+            throw new ArgumentOutOfRangeException(name, value, $"The value is not a defined {typeof(T).Name}.");
     }
 }

@@ -20,4 +20,6 @@ public enum XSSubscriptionTag
     Settings,
     Performance,
     Notifications,
+    DashboardState,
+    SetupState,
 }

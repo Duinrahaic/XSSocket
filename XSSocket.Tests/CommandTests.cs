@@ -5,7 +5,7 @@ using XSSocket.Models;
 namespace XSSocket.Tests;
 
 /// <summary>
-/// Checks the exact JSON each command puts on the wire, as XSOverlay 1.0.720 reads it.
+/// Checks the exact JSON each command puts on the wire, as XSOverlay 1.0.724 reads it.
 /// </summary>
 public sealed class CommandTests : XSClientTest
 {
@@ -18,6 +18,7 @@ public sealed class CommandTests : XSClientTest
         { nameof(XSClient.RecenterAsync), "Recenter" },
         { nameof(XSClient.ToggleKeyboardAsync), "Keyboard" },
         { nameof(XSClient.ToggleSettingsAsync), "Settings" },
+        { nameof(XSClient.CloseSettingsAsync), "CloseSettings" },
         { nameof(XSClient.DeleteAllAsync), "DeleteAll" },
         { nameof(XSClient.ToggleWindowSwitcherAsync), "WindowSwitcher" },
         { nameof(XSClient.ToggleWindowSettingsAsync), "WindowSettings" },
@@ -29,6 +30,7 @@ public sealed class CommandTests : XSClientTest
         { nameof(XSClient.RequestLayoutInfoAsync), "RequestLayoutInfo" },
         { nameof(XSClient.RequestSettingsAsync), "RequestGetSettings" },
         { nameof(XSClient.RequestThemeAsync), "RequestThemeUpdate" },
+        { nameof(XSClient.RequestThemeListAsync), "RequestThemeList" },
         { nameof(XSClient.RequestLanguageListAsync), "RequestUpdatedLanguageList" },
         { nameof(XSClient.RequestLanguageMapAsync), "RequestUpdatedLanguageMap" },
         { nameof(XSClient.OpenSteamVRBindingsAsync), "OpenSteamVRBindings" },
@@ -42,6 +44,7 @@ public sealed class CommandTests : XSClientTest
         { nameof(XSClient.RequestAchievementsAsync), "RequestAchievementInformation" },
         { nameof(XSClient.RequestPlatformInformationAsync), "RequestPlatformInformation" },
         { nameof(XSClient.RequestOverlayIdsAsync), "RequestOverlayIDs" },
+        { nameof(XSClient.RequestSetupStateAsync), "RequestSetupState" },
     };
 
     [Theory]
@@ -240,6 +243,119 @@ public sealed class CommandTests : XSClientTest
         var tags = FakeXSOverlay.JsonData(message).EnumerateArray().Select(t => t.GetString()).ToArray();
         Assert.Equal(Enum.GetNames<XSSubscriptionTag>(), tags);
         Assert.Contains("Notifications", tags);
+        Assert.Contains("DashboardState", tags);
+        Assert.Contains("SetupState", tags);
+    }
+
+    [Fact]
+    public async Task Reset_setup_sends_the_ResetSetup_system_setting()
+    {
+        await Client.ResetSetupAsync();
+
+        var message = await Server.ReceiveAsync();
+        Assert.Equal("SetXSOverlaySystemSetting", message.GetProperty("command").GetString());
+        var data = FakeXSOverlay.JsonData(message);
+        Assert.Equal("ResetSetup", data.GetProperty("internalName").GetString());
+        Assert.Equal("", data.GetProperty("value").GetString());
+        Assert.False(data.TryGetProperty("fullUpdate", out _));
+    }
+
+    [Fact]
+    public async Task Setup_action_setStep_sends_action_and_step()
+    {
+        await Client.SendSetupActionAsync(XSSetupAction.SetStep(4));
+
+        var message = await Server.ReceiveAsync();
+        Assert.Equal("SetupAction", message.GetProperty("command").GetString());
+        var data = FakeXSOverlay.JsonData(message);
+        Assert.Equal("setStep", data.GetProperty("action").GetString());
+        Assert.Equal(4, data.GetProperty("step").GetInt32());
+        Assert.False(data.TryGetProperty("enabled", out _));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(7)]
+    public void Setup_step_outside_1_to_6_is_rejected(int step)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => XSSetupAction.SetStep(step));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Setup_action_setSetupMusic_sends_action_and_enabled(bool enabled)
+    {
+        await Client.SendSetupActionAsync(XSSetupAction.SetSetupMusic(enabled));
+
+        var message = await Server.ReceiveAsync();
+        Assert.Equal("SetupAction", message.GetProperty("command").GetString());
+        var data = FakeXSOverlay.JsonData(message);
+        Assert.Equal("setSetupMusic", data.GetProperty("action").GetString());
+        Assert.Equal(enabled, data.GetProperty("enabled").GetBoolean());
+        Assert.False(data.TryGetProperty("step", out _));
+    }
+
+    public static TheoryData<XSSetupAction, string> SimpleSetupActions => new()
+    {
+        { XSSetupAction.Skip(), "skip" },
+        { XSSetupAction.Dismiss(), "dismiss" },
+        { XSSetupAction.FinishTutorial(), "finishTutorial" },
+        { XSSetupAction.CompleteSetup(), "completeSetup" },
+        { XSSetupAction.StartTutorial(), "startTutorial" },
+        { XSSetupAction.AdvanceTutorial(), "advanceTutorial" },
+    };
+
+    [Theory]
+    [MemberData(nameof(SimpleSetupActions))]
+    public async Task Simple_setup_actions_send_only_action(XSSetupAction action, string expectedAction)
+    {
+        await Client.SendSetupActionAsync(action);
+
+        var message = await Server.ReceiveAsync();
+        Assert.Equal("SetupAction", message.GetProperty("command").GetString());
+        var data = FakeXSOverlay.JsonData(message);
+        Assert.Equal(expectedAction, data.GetProperty("action").GetString());
+        Assert.False(data.TryGetProperty("step", out _));
+        Assert.False(data.TryGetProperty("enabled", out _));
+    }
+
+    [Fact]
+    public async Task Setup_action_rejects_null_or_blank_action()
+    {
+        await Assert.ThrowsAsync<ArgumentNullException>(() => Client.SendSetupActionAsync(null!));
+        await Assert.ThrowsAsync<ArgumentException>(() => Client.SendSetupActionAsync(new XSSetupAction { Action = "  " }));
+    }
+
+    [Theory]
+    [InlineData(XSTutorialSurface.Wrist, "Wrist", 0, 0f, 1f)]
+    [InlineData(XSTutorialSurface.WindowToolbar, "WindowToolbar", 9, 0.25f, 0.75f)]
+    public async Task Tutorial_target_rect_sends_surface_name_stage_and_uv(
+        XSTutorialSurface surface, string expectedSurface, int stage, float u, float v)
+    {
+        await Client.UpdateTutorialTargetRectAsync(new XSTutorialTargetRect(surface, stage, u, v));
+
+        var message = await Server.ReceiveAsync();
+        Assert.Equal("UpdateTutorialTargetRect", message.GetProperty("command").GetString());
+        var data = FakeXSOverlay.JsonData(message);
+        Assert.Equal(expectedSurface, data.GetProperty("surface").GetString());
+        Assert.Equal(stage, data.GetProperty("stage").GetInt32());
+        Assert.Equal(u, data.GetProperty("u").GetSingle());
+        Assert.Equal(v, data.GetProperty("v").GetSingle());
+    }
+
+    [Theory]
+    [InlineData((XSTutorialSurface)99, 0, 0.5f, 0.5f)]
+    [InlineData(XSTutorialSurface.Wrist, -1, 0.5f, 0.5f)]
+    [InlineData(XSTutorialSurface.Wrist, 10, 0.5f, 0.5f)]
+    [InlineData(XSTutorialSurface.Wrist, 0, -0.01f, 0.5f)]
+    [InlineData(XSTutorialSurface.Wrist, 0, 1.01f, 0.5f)]
+    [InlineData(XSTutorialSurface.Wrist, 0, float.NaN, 0.5f)]
+    [InlineData(XSTutorialSurface.Wrist, 0, 0.5f, float.PositiveInfinity)]
+    public async Task Tutorial_target_rect_rejects_invalid_values(XSTutorialSurface surface, int stage, float u, float v)
+    {
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => Client.UpdateTutorialTargetRectAsync(new XSTutorialTargetRect(surface, stage, u, v)));
     }
 
     [Fact]
