@@ -65,6 +65,12 @@ public sealed partial class XSClient
     /// <summary><c>UpdateKeyboardState</c>. The payload is passed through unparsed.</summary>
     public event Action<JsonElement>? KeyboardStateUpdated;
 
+    /// <summary><c>UpdateDashboardState</c>. Sent to <see cref="XSSubscriptionTag.DashboardState"/> subscribers when the SteamVR Dashboard opens or closes.</summary>
+    public event Action<XSDashboardState>? DashboardStateUpdated;
+
+    /// <summary><c>UpdateSetupState</c>. Sent to <see cref="XSSubscriptionTag.SetupState"/> subscribers and in reply to <see cref="RequestSetupStateAsync"/>.</summary>
+    public event Action<XSSetupState>? SetupStateUpdated;
+
     private Dictionary<string, Action<XSMessage>> CreateHandlers() => new()
     {
         [XSCommands.UpdateDateTime] = m => DateTimeUpdated?.Invoke(Data<XSDateTime>(m)),
@@ -87,6 +93,8 @@ public sealed partial class XSClient
         [XSCommands.Notification] = m => NotificationShown?.Invoke(Data<XSNotification>(m)),
         [XSCommands.UpdateKeyboardLayout] = m => KeyboardLayoutUpdated?.Invoke(Data<JsonElement>(m)),
         [XSCommands.UpdateKeyboardState] = m => KeyboardStateUpdated?.Invoke(Data<JsonElement>(m)),
+        [XSCommands.UpdateDashboardState] = m => DashboardStateUpdated?.Invoke(Data<XSDashboardState>(m)),
+        [XSCommands.UpdateSetupState] = m => SetupStateUpdated?.Invoke(Data<XSSetupState>(m)),
     };
 
     private static T Data<T>(XSMessage message) =>

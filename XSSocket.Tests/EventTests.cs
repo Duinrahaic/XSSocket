@@ -4,7 +4,7 @@ using XSSocket.Models;
 namespace XSSocket.Tests;
 
 /// <summary>
-/// Sends each reply the way XSOverlay 1.0.720 serializes it and checks the matching typed event.
+/// Sends each reply the way XSOverlay 1.0.724 serializes it and checks the matching typed event.
 /// </summary>
 public sealed class EventTests : XSClientTest
 {
@@ -141,22 +141,23 @@ public sealed class EventTests : XSClientTest
     {
         var received = await Raised<XSSettings>(h => Client.SettingsUpdated += h, () => Server.SendAsync("UpdateSettings", Fixtures.DefaultSettings));
 
-        Assert.Equal(720, received.VersionNumber);
+        Assert.Equal(724, received.VersionNumber);
         Assert.True(received.UseDarkTheme);
         Assert.Equal(2, received.WindowSwitchSizePreservation);
         Assert.Equal(new XSColor(0f, 0.85f, 0.65f, 1f), received.AccentColor);
         Assert.Equal(new XSVector3(0f, -0.125f, 0.55f), received.NotificationOffsets);
         Assert.False(received.WristToolbarButtons["WindowSwitcher"]);
-        Assert.Null(received.Additional); // Every key XSOverlay 1.0.720 sends is modeled.
+        Assert.False(received.SetupCompleted);
+        Assert.Null(received.Additional); // Every key XSOverlay 1.0.724 sends is modeled.
     }
 
     [Fact]
     public async Task Settings_update_keeps_unknown_settings()
     {
         var received = await Raised<XSSettings>(h => Client.SettingsUpdated += h, () => Server.SendAsync(
-            "UpdateSettings", """{"VersionNumber":721,"BrandNewSetting":true}"""));
+            "UpdateSettings", """{"VersionNumber":725,"BrandNewSetting":true}"""));
 
-        Assert.Equal(721, received.VersionNumber);
+        Assert.Equal(725, received.VersionNumber);
         Assert.True(received.Additional!["BrandNewSetting"].GetBoolean());
     }
 
@@ -240,6 +241,154 @@ public sealed class EventTests : XSClientTest
             "UpdateKeyboardState", """{"shift":true}"""));
 
         Assert.True(received.GetProperty("shift").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Dashboard_state_update(bool visible)
+    {
+        var payload = $$"""{"visible":{{(visible ? "true" : "false")}}}""";
+        var received = await Raised<XSDashboardState>(h => Client.DashboardStateUpdated += h, () => Server.SendAsync(
+            "UpdateDashboardState", payload));
+
+        Assert.Equal(visible, received.Visible);
+    }
+
+    [Fact]
+    public async Task Setup_state_update_reads_active_bindings_and_clauses()
+    {
+        const string setupState = """
+            {
+              "active": true,
+              "blockingWrist": true,
+              "returningUser": false,
+              "setupCompleted": false,
+              "step": 4,
+              "watchLooked": true,
+              "windowGrabbed": true,
+              "windowMoved": false,
+              "tutorialActive": true,
+              "tutorialStage": 6,
+              "windowToolbarVisible": true,
+              "tutorialInputsDone": ["leftClick", "rightClick"],
+              "inputMethod": 0,
+              "automaticMouseControl": true,
+              "controllerProfile": "index",
+              "activeBindings": {
+                "hasLiveBindings": true,
+                "leftClick": "Trigger",
+                "rightClick": "B Button",
+                "middleClick": null,
+                "scroll": "Thumbstick",
+                "pushPull": "Thumbstick",
+                "layoutMode": "A Button + Trigger",
+                "clauses": {
+                  "leftClick": [
+                    {
+                      "verb": "press",
+                      "controls": [
+                        {
+                          "kind": "trigger",
+                          "label": "Trigger",
+                          "hand": "right",
+                          "direction": null,
+                          "dpadArms": null,
+                          "padShape": null
+                        }
+                      ],
+                      "withTrigger": null
+                    }
+                  ],
+                  "rightClick": null,
+                  "middleClick": null,
+                  "scroll": [
+                    {
+                      "verb": "move",
+                      "controls": [
+                        {
+                          "kind": "dpad",
+                          "label": "D-Pad",
+                          "hand": "both",
+                          "direction": "vertical",
+                          "dpadArms": ["up", "down"],
+                          "padShape": "pill"
+                        }
+                      ],
+                      "withTrigger": [
+                        {
+                          "kind": "trigger",
+                          "label": "Trigger",
+                          "hand": null,
+                          "direction": null,
+                          "dpadArms": null,
+                          "padShape": null
+                        }
+                      ]
+                    }
+                  ],
+                  "pushPull": null,
+                  "layoutMode": null
+                }
+              }
+            }
+            """;
+
+        var received = await Raised<XSSetupState>(h => Client.SetupStateUpdated += h, () => Server.SendAsync(
+            "UpdateSetupState", setupState));
+
+        Assert.True(received.Active);
+        Assert.True(received.BlockingWrist);
+        Assert.False(received.ReturningUser);
+        Assert.False(received.SetupCompleted);
+        Assert.Equal(4, received.Step);
+        Assert.True(received.WatchLooked);
+        Assert.True(received.WindowGrabbed);
+        Assert.False(received.WindowMoved);
+        Assert.True(received.TutorialActive);
+        Assert.Equal(6, received.TutorialStage);
+        Assert.True(received.WindowToolbarVisible);
+        Assert.Equal(["leftClick", "rightClick"], received.TutorialInputsDone);
+        Assert.Equal(0, received.InputMethod);
+        Assert.True(received.AutomaticMouseControl);
+        Assert.Equal("index", received.ControllerProfile);
+
+        Assert.True(received.ActiveBindings.HasLiveBindings);
+        Assert.Equal("Trigger", received.ActiveBindings.LeftClick);
+        Assert.Equal("B Button", received.ActiveBindings.RightClick);
+        Assert.Null(received.ActiveBindings.MiddleClick);
+        Assert.Equal("Thumbstick", received.ActiveBindings.Scroll);
+        Assert.Equal("Thumbstick", received.ActiveBindings.PushPull);
+        Assert.Equal("A Button + Trigger", received.ActiveBindings.LayoutMode);
+
+        var leftClickClause = Assert.Single(received.ActiveBindings.Clauses.LeftClick!);
+        Assert.Equal("press", leftClickClause.Verb);
+        Assert.Null(leftClickClause.WithTrigger);
+        var triggerToken = Assert.Single(leftClickClause.Controls);
+        Assert.Equal("trigger", triggerToken.Kind);
+        Assert.Equal("Trigger", triggerToken.Label);
+        Assert.Equal("right", triggerToken.Hand);
+        Assert.Null(triggerToken.Direction);
+        Assert.Null(triggerToken.DpadArms);
+        Assert.Null(triggerToken.PadShape);
+
+        Assert.Null(received.ActiveBindings.Clauses.RightClick);
+        Assert.Null(received.ActiveBindings.Clauses.MiddleClick);
+        Assert.Null(received.ActiveBindings.Clauses.PushPull);
+        Assert.Null(received.ActiveBindings.Clauses.LayoutMode);
+
+        var scrollClause = Assert.Single(received.ActiveBindings.Clauses.Scroll!);
+        Assert.Equal("move", scrollClause.Verb);
+        var dpadToken = Assert.Single(scrollClause.Controls);
+        Assert.Equal("dpad", dpadToken.Kind);
+        Assert.Equal("both", dpadToken.Hand);
+        Assert.Equal("vertical", dpadToken.Direction);
+        Assert.NotNull(dpadToken.DpadArms);
+        Assert.Equal(["up", "down"], dpadToken.DpadArms);
+        Assert.Equal("pill", dpadToken.PadShape);
+        var withTriggerToken = Assert.Single(scrollClause.WithTrigger!);
+        Assert.Equal("trigger", withTriggerToken.Kind);
+        Assert.Null(withTriggerToken.Hand);
     }
 
     [Fact]

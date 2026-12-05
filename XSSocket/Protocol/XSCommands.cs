@@ -15,6 +15,7 @@ public static class XSCommands
     public const string Recenter = "Recenter";
     public const string Keyboard = "Keyboard";
     public const string Settings = "Settings";
+    public const string CloseSettings = "CloseSettings";
     public const string DeleteAll = "DeleteAll";
     public const string WindowSwitcher = "WindowSwitcher";
     public const string WindowSettings = "WindowSettings";
@@ -69,6 +70,11 @@ public static class XSCommands
     public const string RequestOverlayIDs = "RequestOverlayIDs";
     public const string RequestUpdateOverlayCanvasSize = "RequestUpdateOverlayCanvasSize";
 
+    // Setup
+    public const string RequestSetupState = "RequestSetupState";
+    public const string SetupAction = "SetupAction";
+    public const string UpdateTutorialTargetRect = "UpdateTutorialTargetRect";
+
     // Events
     public const string SubscribeToEvents = "SubscribeToEvents";
     public const string UnsubscribeToEvents = "UnsubscribeToEvents";
@@ -95,4 +101,6 @@ public static class XSCommands
     public const string UpdatePlatformInformation = "UpdatePlatformInformation";
     public const string KeyboardTextSent = "KeyboardTextSent";
     public const string Notification = "Notification";
+    public const string UpdateDashboardState = "UpdateDashboardState";
+    public const string UpdateSetupState = "UpdateSetupState";
 }

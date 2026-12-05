@@ -139,6 +139,9 @@ public sealed record XSSettings
     public string UUID { get; init; } = "";
     public bool SendAnalytics { get; init; }
 
+    /// <summary>Whether the startup setup flow has been completed or skipped.</summary>
+    public bool SetupCompleted { get; init; }
+
     /// <summary>Settings this version of XSSocket does not model.</summary>
     [JsonExtensionData] public Dictionary<string, JsonElement>? Additional { get; init; }
 }

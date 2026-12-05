@@ -5,7 +5,7 @@ on:
     branches:
       - master
     tags:
-      - 'v*' # Release on version tag pushes, e.g. v1.0.720.0
+      - 'v*' # Release on version tag pushes, e.g. v1.0.724.0
   pull_request:
 
 jobs:

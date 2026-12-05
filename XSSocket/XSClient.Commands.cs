@@ -37,6 +37,10 @@ public sealed partial class XSClient
     public Task ToggleSettingsAsync(CancellationToken cancellationToken = default) =>
         SendAsync(XSCommands.Settings, cancellationToken: cancellationToken);
 
+    /// <summary>Hides the settings panel.</summary>
+    public Task CloseSettingsAsync(CancellationToken cancellationToken = default) =>
+        SendAsync(XSCommands.CloseSettings, cancellationToken: cancellationToken);
+
     /// <summary>Asks the user to confirm deleting every overlay.</summary>
     public Task DeleteAllAsync(CancellationToken cancellationToken = default) =>
         SendAsync(XSCommands.DeleteAll, cancellationToken: cancellationToken);
@@ -191,6 +195,14 @@ public sealed partial class XSClient
         SendAsync(XSCommands.SetXSOverlaySystemSetting, new SettingPayload("ReloadTheme", "", null),
             cancellationToken: cancellationToken);
 
+    /// <summary>
+    /// Resets <see cref="XSSettings.SetupCompleted"/> to false, closes Settings and any active tutorial, exits Layout Mode,
+    /// and opens the setup wizard. Replies with <see cref="SettingsUpdated"/> and <see cref="SetupStateUpdated"/> to subscribers.
+    /// </summary>
+    public Task ResetSetupAsync(CancellationToken cancellationToken = default) =>
+        SendAsync(XSCommands.SetXSOverlaySystemSetting, new SettingPayload("ResetSetup", "", null),
+            cancellationToken: cancellationToken);
+
     /// <summary>Replies with <see cref="SettingsUpdated"/>.</summary>
     public Task RequestSettingsAsync(CancellationToken cancellationToken = default) =>
         SendAsync(XSCommands.RequestGetSettings, cancellationToken: cancellationToken);
@@ -296,6 +308,30 @@ public sealed partial class XSClient
         CancellationToken cancellationToken = default) =>
         SendAsync(XSCommands.RequestUpdateOverlayCanvasSize, size, Format(overlayHandle),
             cancellationToken: cancellationToken);
+
+    // Setup
+
+    /// <summary>Replies with <see cref="SetupStateUpdated"/>.</summary>
+    public Task RequestSetupStateAsync(CancellationToken cancellationToken = default) =>
+        SendAsync(XSCommands.RequestSetupState, cancellationToken: cancellationToken);
+
+    /// <summary>Controls the setup wizard or interactive tutorial. Replies with <see cref="SetupStateUpdated"/> to subscribers.</summary>
+    public Task SendSetupActionAsync(XSSetupAction action, CancellationToken cancellationToken = default)
+    {
+        Guard.NotNull(action, nameof(action));
+        Guard.NotNullOrWhiteSpace(action.Action, nameof(action));
+        return SendAsync(XSCommands.SetupAction, action, cancellationToken: cancellationToken);
+    }
+
+    /// <summary>Updates the normalized UV coordinates that anchor the tutorial callout arrow.</summary>
+    public Task UpdateTutorialTargetRectAsync(XSTutorialTargetRect target, CancellationToken cancellationToken = default)
+    {
+        Guard.Defined(target.Surface, nameof(target));
+        Guard.InRange(target.Stage, 0, 9, nameof(target));
+        Guard.InRange(target.U, 0f, 1f, nameof(target));
+        Guard.InRange(target.V, 0f, 1f, nameof(target));
+        return SendAsync(XSCommands.UpdateTutorialTargetRect, target, cancellationToken: cancellationToken);
+    }
 
     // Events
 

@@ -1,5 +1,5 @@
 {
-    "VersionNumber": 720,
+    "VersionNumber": 724,
     "KeyboardSoundpackName": "",
     "KeyboardSoundpackIndex": 0,
     "UISoundpackName": "Default",
@@ -110,5 +110,6 @@
     "NightLightSchedule": false,
     "AllowAdminPermissions": false,
     "UUID": "",
-    "SendAnalytics": true
+    "SendAnalytics": true,
+    "SetupCompleted": false
 }
