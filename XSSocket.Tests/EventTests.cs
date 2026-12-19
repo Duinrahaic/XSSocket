@@ -147,8 +147,23 @@ public sealed class EventTests : XSClientTest
         Assert.Equal(new XSColor(0f, 0.85f, 0.65f, 1f), received.AccentColor);
         Assert.Equal(new XSVector3(0f, -0.125f, 0.55f), received.NotificationOffsets);
         Assert.False(received.WristToolbarButtons["WindowSwitcher"]);
+        Assert.True(received.ResizeHandles);
         Assert.False(received.SetupCompleted);
         Assert.Null(received.Additional); // Every key XSOverlay 1.0.724 sends is modeled.
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Settings_update_reads_resize_handles(bool resizeHandles)
+    {
+        var payload = Fixtures.DefaultSettings.Replace(
+            """    "InvertScaleGesture": false,""",
+            $$"""    "InvertScaleGesture": false,{{Environment.NewLine}}    "ResizeHandles": {{(resizeHandles ? "true" : "false")}},""");
+        var received = await Raised<XSSettings>(h => Client.SettingsUpdated += h, () => Server.SendAsync("UpdateSettings", payload));
+
+        Assert.Equal(resizeHandles, received.ResizeHandles);
+        Assert.Null(received.Additional);
     }
 
     [Fact]
@@ -270,6 +285,10 @@ public sealed class EventTests : XSClientTest
               "windowMoved": false,
               "tutorialActive": true,
               "tutorialStage": 6,
+              "settingOverrides": {
+                "HideWristOverlay": false,
+                "ResizeHandles": true
+              },
               "windowToolbarVisible": true,
               "tutorialInputsDone": ["leftClick", "rightClick"],
               "inputMethod": 0,
@@ -347,6 +366,9 @@ public sealed class EventTests : XSClientTest
         Assert.False(received.WindowMoved);
         Assert.True(received.TutorialActive);
         Assert.Equal(6, received.TutorialStage);
+        Assert.Equal(2, received.SettingOverrides.Count);
+        Assert.False(received.SettingOverrides[nameof(XSSettings.HideWristOverlay)].GetBoolean());
+        Assert.True(received.SettingOverrides[nameof(XSSettings.ResizeHandles)].GetBoolean());
         Assert.True(received.WindowToolbarVisible);
         Assert.Equal(["leftClick", "rightClick"], received.TutorialInputsDone);
         Assert.Equal(0, received.InputMethod);
@@ -389,6 +411,19 @@ public sealed class EventTests : XSClientTest
         var withTriggerToken = Assert.Single(scrollClause.WithTrigger!);
         Assert.Equal("trigger", withTriggerToken.Kind);
         Assert.Null(withTriggerToken.Hand);
+    }
+
+    [Theory]
+    [InlineData("""{"active":false,"settingOverrides":{}}""")]
+    [InlineData("""{"active":false}""")]
+    public async Task Setup_state_update_handles_empty_or_missing_setting_overrides(string payload)
+    {
+        var received = await Raised<XSSetupState>(h => Client.SetupStateUpdated += h, () => Server.SendAsync(
+            "UpdateSetupState", payload));
+
+        Assert.False(received.Active);
+        Assert.NotNull(received.SettingOverrides);
+        Assert.Empty(received.SettingOverrides);
     }
 
     [Fact]
