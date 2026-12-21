@@ -1,5 +1,6 @@
 #pragma warning disable CS1591 // Member names mirror XSOverlay's payloads.
 
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace XSSocket.Models;
@@ -20,6 +21,13 @@ public sealed record XSSetupState
     [JsonPropertyName("windowMoved")] public bool WindowMoved { get; init; }
     [JsonPropertyName("tutorialActive")] public bool TutorialActive { get; init; }
     [JsonPropertyName("tutorialStage")] public int TutorialStage { get; init; }
+
+    /// <summary>
+    /// Temporary runtime setting overrides applied while setup or the interactive tutorial is active
+    /// (for example <c>HideWristOverlay</c> and <c>ResizeHandles</c>), keyed by <see cref="XSSettings"/> property name.
+    /// </summary>
+    [JsonPropertyName("settingOverrides")] public Dictionary<string, JsonElement> SettingOverrides { get; init; } = [];
+
     [JsonPropertyName("windowToolbarVisible")] public bool WindowToolbarVisible { get; init; }
     [JsonPropertyName("tutorialInputsDone")] public string[] TutorialInputsDone { get; init; } = [];
 

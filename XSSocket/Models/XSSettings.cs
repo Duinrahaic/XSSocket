@@ -68,6 +68,10 @@ public sealed record XSSettings
     public bool CurvedOverlays { get; init; }
     public bool AutoRecenter { get; init; }
     public bool InvertScaleGesture { get; init; }
+
+    /// <summary>Whether edge and corner resize handles are enabled for scaling overlays.</summary>
+    public bool ResizeHandles { get; init; } = true;
+
     public float OverlayCurveBias { get; init; }
     public int OverlayClipAngle { get; init; }
     public float OverlayDefaultScale { get; init; }
